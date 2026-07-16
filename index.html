@@ -1,11 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-</body>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>数据结构可视化工具</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="container">
+            <h1>数据结构可视化工具</h1>
+            <!--选项卡切换-->
+            <div class="tabs">
+                <button class="tab-btn" data-type="stack">栈</button>
+                <button class="tab-btn" data-type="queue">队列</button>
+                <button class="tab-btn" data-type="tree">二叉搜索树</button>
+            </div>
+            <!--可视化区域-->
+            <div class="visual-area">
+                <div id="linkedlist-view" class="view active"></div>
+                <div id="stack-view" class="view"></div>
+                <div id="queue-view" class="view"></div>
+                <div id="tree-view" class="view">
+                    <svg id="tree-svg"></svg>
+                    <div id="tree-nodes"></div>
+                </div>
+            </div>
+            <!--操作面板-->
+            <div class="control-panel">
+                <input type="number" id="value-input" placeholder="请输入数值">
+                <div id="btns-group">
+                    <!--按钮由JS动态生成-->
+                </div>
+                <div id="tip"></div>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
 </html>
