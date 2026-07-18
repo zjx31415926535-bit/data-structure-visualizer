@@ -97,3 +97,224 @@ function renderLinkedList() {
     }
 }
 //栈实现
+class Stack {
+    constructor() {
+        this.items = [];
+    }
+    push(val) {
+        this.items.push(val);
+    }
+    pop() {
+        return this.items.pop();
+    }
+    peek() {
+        return this.items[this.items.length - 1];
+    }
+    isEmpty() {
+        return this.items.length === 0;
+    }
+}
+const stack = new Stack();
+function renderStack() {
+    const view = document.getElementById('stack-view');
+    view.innerHTML = '';
+    stack.items.forEach(val => {
+        const node = document.createElement('div');
+        node.className = 'node stack-node';
+        node.textContent = val;
+        view.appendChild(node);
+    });
+}
+//队列实现
+class Queue {
+    constructor() {
+        this.items = [];
+    }
+    enqueue(val) {
+        this.items.push(val);
+    }
+    dequeue() {
+        return this.items.shift();
+    }
+    front() {
+        return this.items[0];
+    }
+    isEmpty() {
+        return this.items.length === 0;
+    }
+}
+const queue = new Queue();
+function renderQueue() {
+    const view = document.getElementById('queue-view');
+    view.innerHTML = '';
+    queue.items.forEach(val => {
+        const node = document.createElement('div');
+        node.className = 'node queue-node';
+        node.textContent = val;
+        view.appendChild(node);
+    });
+}
+//二叉搜索树实现
+class TreeNode {
+    constructor(val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+        this.x = 0; // 节点的x坐标
+        this.y = 0; // 节点的y坐标
+    }
+}
+class BinarySearchTree {
+    constructor() {
+        this.root = null;
+        this.levelGap = 80; // 每层之间的垂直间距
+        this.nodeGap = 60; // 节点之间的水平间距
+    }
+    insert(val) {
+        const newNode = new TreeNode(val);
+        if (!this.root) {
+            this.root = newNode;
+            return
+        }
+        this.insertNode(this.root, newNode);
+    }
+    insertNode(node, newNode) {
+        if (newNode.val < node.val) {
+            if (!node.left) {
+                node.left = newNode;
+            } else {
+                this.insertNode(node.left, newNode);
+            }
+        } else {
+            if (!node.right) {
+                node.right = newNode;
+            } else {
+                this.insertNode(node.right, newNode);
+            }
+        }
+    }
+    //计算每个节点的坐标
+    calculateNodePositions() {
+        if(!this.root) return;
+        const width = document.getElementById('tree-view').offsetWidth;
+        this.root.x = width / 2;
+        this.root.y = 30;
+        this.calcChildPos(this.root, 1, width / 2);
+    }
+    calcChildPos(node, level, offset) {
+        const gap = Math.max(40, offset / 2);
+        if (node.left) {
+            node.left.x = node.x - gap;
+            node.left.y = node.y + this.levelGap;
+            this.calcChildPos(node.left, level + 1, gap);
+        }
+        if (node.right) {
+            node.right.x = node.x + gap;
+            node.right.y = node.y + this.levelGap;
+            this.calcChildPos(node.right, level + 1, gap);
+        }
+    }
+    //中序遍历
+    inOrderTraversal(callback) {
+        this.inOrder(this.root, callback);
+    }
+    inOrder(node, callback) {
+        if (node) {
+            this.inOrder(node.left, callback);
+            callback(node);
+            this.inOrder(node.right, callback);
+        }
+    }
+}
+const bst = new BinarySearchTree();
+function renderTree() {
+    const nodesContainer = document.getElementById('tree-nodes');
+    const svg = document.getElementById('tree-svg');
+    nodesContainer.innerHTML = '';
+    svg.innerHTML = '';
+    if(!bst.root) return;
+    bst.calculateNodePositions();
+    //先画连线
+    function drawLines(node) {
+        if (node.left) {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute('x1', node.x + 25);
+            line.setAttribute('y1', node.y + 25);
+            line.setAttribute('x2', node.left.x + 25);
+            line.setAttribute('y2', node.left.y + 25);
+            line.setAttribute('stroke', '#999');
+            line.setAttribute('stroke-width', '2');
+            svg.appendChild(line);
+            drawLines(node.left);
+        }
+        if (node.right) {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute('x1', node.x + 25);
+            line.setAttribute('y1', node.y + 25);
+            line.setAttribute('x2', node.right.x + 25);
+            line.setAttribute('y2', node.right.y + 25);
+            line.setAttribute('stroke', '#999');
+            line.setAttribute('stroke-width', '2');
+            svg.appendChild(line);
+            drawLines(node.right);
+        }
+    }
+    drawLines(bst.root);
+    //再画节点
+    function drawNodes(node) {
+        const nodeEl = document.createElement('div');
+        nodeEl.className = 'node tree-node';
+        nodeEl.textContent = node.val;
+        nodeEl.style.left = `${node.x}px`;
+        nodeEl.style.top = `${node.y}px`;
+        nodeEl.dataset.val = node.val;
+        nodesContainer.appendChild(nodeEl);
+        if (node.left) drawNodes(node.left);
+        if (node.right) drawNodes(node.right);
+    }
+    drawNodes(bst.root);
+}
+//遍历高亮动画
+async function highlightTraverse() {
+    const nodes = [];
+    bst.inOrderTraversal(node => nodes.push(node.val));
+    for (const val of nodes) {
+        const nodeEl = document.querySelector(`.tree-node[data-val="${val}"]`);
+        if (nodeEl) {
+            nodeEl.classList.add('highlight');
+            await sleep(500); // 等待500毫秒
+            nodeEl.classList.remove('highlight');
+        }   
+    }
+}
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+//动态渲染操作按钮
+function renderButtons() {
+    btnsGroup.innerHTML = '';
+    const buttons = {
+        linkedlist: [
+            { text: '尾插', action: LinkedListAppend },
+            { text: '头插', action: LinkedListPrepend },
+            { text: '删除', action: LinkedListRemove, type: 'danger' },
+            { text: '清空', action: LinkedListClear, type: 'danger' }
+        ],
+        stack: [
+            { text: '入栈', action: StackPush },
+            { text: '出栈', action: StackPop, type: 'danger' },
+            { text: '查看栈顶', action: StackPeek, type: 'warning' }
+        ],
+        queue: [
+            { text: '入队', action: queueEnqueue },
+            { text: '出队', action: queueDequeue, type: 'danger' },
+            { text: '查看队头', action: queueFront, type: 'warning' }   
+        ],
+        tree: [
+            { text: '插入节点', action: treeInsert },
+            { text: '中序遍历高亮', action: highlightTraverse, type: 'warning' },
+            { text: '清空树', action: treeClear, type: 'danger' }
+        ]
+    };
+    
+}
